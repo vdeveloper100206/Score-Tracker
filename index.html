@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Score Tracker</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container-fluid px-3 px-lg-4">
+      <div class="header-content py-3">
+        <div class="header-brand">
+          <button class="brand-button" id="homeButton" type="button" aria-label="Go to dashboard">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 4h10v16H7zM10 8h4M10 12h4M10 16h4"/></svg>
+            </span>
+            <span class="brand-para">Score Tracker</span>
+          </button>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-dark-pill" id="newCollectionButton" type="button">
+            <span aria-hidden="true">＋</span> New Collection
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-fluid px-3 px-lg-4" id="app">
+    <div id="toastContainer" class="toast-container position-fixed top-0 end-0 p-3"></div>
+    <div id="loadingIndicator" class="loading-indicator" role="status" aria-live="polite" aria-atomic="true" hidden>
+      <span class="loading-spinner" aria-hidden="true"></span>
+      <span id="loadingMessage"></span>
+    </div>
+
+    <section id="dashboardView" class="dashboard-view">
+      <div class="hero-row">
+        <h1>Save Now.<br><span>Find Anytime</span></h1>
+        <form class="search-form" id="searchForm" role="search">
+          <label class="visually-hidden" for="collectionSearch">Search collections</label>
+          <input id="collectionSearch" type="search" placeholder="Search collections">
+          <button type="submit" aria-label="Search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="section-heading">
+        <h2>My Collections</h2>
+      </div>
+      <div id="collectionsGrid" class="collections-grid"></div>
+    </section>
+
+    <section id="collectionView" class="collection-view d-none">
+      <div class="collection-header">
+        <div class="collection-heading-group">
+          <button class="icon-button" id="backToDashboard" type="button" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="collection-title">
+            <span class="collection-icon mini" id="collectionHeaderIcon"></span>
+            <h1 id="collectionTitle"></h1>
+          </div>
+        </div>
+        <div class="collection-actions">
+          <button class="btn btn-dark-pill" id="newFileButton" type="button">
+            <span aria-hidden="true">＋</span> New File
+          </button>
+        </div>
+      </div>
+      <div id="filesContainer" class="files-container"></div>
+    </section>
+  </main>
+
+  <div class="modal fade" id="collectionModal" tabindex="-1" aria-labelledby="collectionModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content app-modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="collectionModalTitle">Create New Collection</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="collectionForm">
+          <div class="modal-body">
+            <label for="collectionName">Enter Collection Name</label>
+            <input class="form-control" id="collectionName" maxlength="80" required>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-yellow">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="fileModal" tabindex="-1" aria-labelledby="fileModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content app-modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="fileModalTitle">Create New File</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="fileForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="fileTitle">Title</label>
+              <input class="form-control" id="fileTitle" placeholder="Dec 2026" maxlength="80" required>
+            </div>
+            <div class="mb-3">
+              <label for="columnCount">Number of Columns</label>
+              <input class="form-control" id="columnCount" type="number" min="1" max="20" value="3" required>
+            </div>
+            <div id="columnNameInputs" class="column-name-grid"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-yellow">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="editFileModal" tabindex="-1" aria-labelledby="editFileModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content app-modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="editFileModalTitle">Edit File</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="editFileForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="editFileTitle">File title</label>
+              <input class="form-control" id="editFileTitle" maxlength="80" required>
+            </div>
+            <div id="editColumns" class="edit-columns"></div>
+            <button type="button" class="btn btn-outline-dark btn-sm mt-3" id="addColumnButton">＋ Add Column</button>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-yellow">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="formulaModal" tabindex="-1" aria-labelledby="formulaModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content app-modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="formulaModalTitle">Formula Builder</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="formulaForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="formulaColumn1">Select Column 1</label>
+              <input class="form-control" id="formulaColumn1" list="formulaColumn1List" placeholder="Enter the column name" maxlength="60" required>
+              <datalist id="formulaColumn1List"></datalist>
+            </div>
+            <fieldset class="mb-3">
+              <legend>Select Operation</legend>
+              <div class="operation-grid" role="radiogroup" aria-label="Select Operation">
+                <label class="operation-option"><input type="radio" name="formulaOperation" value="+" checked><span>＋</span><small>Addition</small></label>
+                <label class="operation-option"><input type="radio" name="formulaOperation" value="-"><span>−</span><small>Subtraction</small></label>
+                <label class="operation-option"><input type="radio" name="formulaOperation" value="*"><span>×</span><small>Multiplication</small></label>
+                <label class="operation-option"><input type="radio" name="formulaOperation" value="/"><span>÷</span><small>Division</small></label>
+              </div>
+            </fieldset>
+            <div class="mb-3">
+              <label for="formulaColumn2">Enter Second Column</label>
+              <input class="form-control" id="formulaColumn2" list="formulaColumn2List" placeholder="Enter the column name" maxlength="60" required>
+              <datalist id="formulaColumn2List"></datalist>
+            </div>
+            <div>
+              <label for="formulaResultName">Resulting Column</label>
+              <input class="form-control" id="formulaResultName" placeholder="Enter the column name" maxlength="60" required>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-yellow">Apply</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="downloadModal" tabindex="-1" aria-labelledby="downloadModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content app-modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="downloadModalTitle">Download Report</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="download-file-name"><strong>File Name</strong><span id="downloadFileName"></span></div>
+          <fieldset class="report-types mb-4">
+            <legend>Select Report Type</legend>
+            <label class="report-card"><input type="radio" name="reportType" value="daily" checked><span><strong>Daily Report</strong><small>Download only the daily records.</small></span></label>
+            <label class="report-card"><input type="radio" name="reportType" value="monthly"><span><strong>Monthly Summary</strong><small>Download only the configured summary results.</small></span></label>
+            <label class="report-card"><input type="radio" name="reportType" value="complete"><span><strong>Complete Report</strong><small>Download daily records and the monthly summary.</small></span></label>
+          </fieldset>
+          <section id="summarySettings">
+            <h3>Summary Settings</h3>
+            <div class="summary-heading"><strong>Add Summary Column</strong></div>
+            <div id="summaryRows"></div>
+            <button type="button" class="btn btn-outline-dark mt-3" id="addSummaryRow">＋ Add Another Column</button>
+            <p class="summary-message" id="summaryMessage" aria-live="polite"></p>
+          </section>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-yellow" id="downloadReportButton">Download Report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content app-modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="confirmModalTitle">Confirm</h2>
+        </div>
+        <div class="modal-body" id="confirmMessage"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmAction">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
